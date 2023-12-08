@@ -13,6 +13,8 @@ class Redirection < ActiveRecord::Base
     sql = %[#{args["sort_key"]} #{args["sort_dir"]} NULLS LAST]
     order(sanitize_sql_for_order(Arel.sql(sql)))
   end
+  scope :approved, -> { where.not(approved_at: nil) }
+  scope :not_yet_approved, -> { where(approved_at: nil) }
 
   def self.most_recent
     latest_first.first
@@ -40,6 +42,16 @@ class Redirection < ActiveRecord::Base
       destroy!
       previous_redirection.update!(next: next_redirection)
     end
+  end
+
+  def approve
+    if !approved?
+      update(approved_at: Time.current)
+    end
+  end
+
+  def approved?
+    approved_at.present?
   end
 
   private

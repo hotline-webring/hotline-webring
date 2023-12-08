@@ -11,6 +11,14 @@ FactoryBot.define do
     next_id { Ring::FAKE_ID }
     original_url { "#{url}?original" }
 
+    trait :approved do
+      approved_at { Time.current }
+    end
+
+    trait :unapproved do
+      approved_at { nil }
+    end
+
     after(:create) do |redirection|
       if redirection.next_id == Ring::FAKE_ID
         Ring.new(redirection).link

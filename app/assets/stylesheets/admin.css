@@ -127,8 +127,9 @@ h2 {
       1fr /* Slug */
       3fr /* URL */
       3fr /* Original URL */
-      2fr /* Last seen */
+      1fr /* Last seen */
       1fr /* edit */
+      1.5fr /* approve */
       repeat(2, 2fr); /* buttons */
     column-gap: 1em;
     row-gap: 1em;
@@ -158,4 +159,37 @@ h2 {
   .header-row {
     font-weight: bold;
   }
+}
+
+.toolbar {
+  display: flex;
+  justify-content: end;
+  gap: 2rem;
+}
+
+.dropdown summary {
+  background: #333;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  display: list-item;
+  font-size: 1rem;
+  padding: 10px 16px;
+  user-select: none;
+  width: 100px;
+}
+
+.dropdown ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+::details-content {
+  position: absolute;
 }

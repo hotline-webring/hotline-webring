@@ -10,6 +10,7 @@ en:
       default: "%a, %b %-d, %Y at %r"
       date: "%b %-d, %Y"
       short: "%B %d"
+      approved_at: "%m/%d/%Y"
 
   titles:
     application: Hotline Webring

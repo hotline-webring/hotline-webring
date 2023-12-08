@@ -11,6 +11,7 @@ RSpec.describe "Admin views redirections" do
   end
 
   it "sees list of redirections" do
+    create_list(:redirection, 2)
     admin_login
     visit admin_root_path
 
@@ -38,16 +39,61 @@ RSpec.describe "Admin views redirections" do
 
     visit "/created_second_seen_recently/next"
     visit admin_root_path
-    click_on("Most recently seen")
+    sort_by("Most recently seen")
 
     expect(redirection_node(created_second_seen_recently)).to appear_before(redirection_node(created_first_seen_a_long_time_ago))
 
-    click_on("Least recently seen")
+    sort_by("Least recently seen")
 
     expect(redirection_node(created_first_seen_a_long_time_ago)).to appear_before(redirection_node(created_second_seen_recently))
   end
 
+  it "can filter by whether they are approved" do
+    approved = create(:redirection, :approved)
+    unapproved = create(:redirection, :unapproved)
+
+    admin_login
+    visit admin_root_path
+    expect(page).to have_redirection(unapproved)
+    expect(page).to have_redirection(approved)
+
+    filter_to "Unapproved"
+    expect(page).to have_redirection(unapproved)
+    expect(page).not_to have_redirection(approved)
+
+    filter_to "Approved"
+    expect(page).not_to have_redirection(unapproved)
+    expect(page).to have_redirection(approved)
+  end
+
+  it "can approve a redirection" do
+    unapproved = create(:redirection, :unapproved)
+
+    admin_login
+    visit admin_root_path
+
+    click_on "Approve"
+    filter_to "Approved"
+    expect(page).to have_redirection(unapproved)
+    expect(page).to have_text(I18n.l(Time.current, format: :approved_at))
+  end
+
   def redirection_node(redirection)
     find(".redirection", text: redirection.slug)
+  end
+
+  def have_redirection(redirection)
+    have_css(".redirection", text: redirection.slug)
+  end
+
+  def sort_by(sort)
+    # Convince Capybara to click on <details>, which it does not detect as a clickable element
+    find("[data-test=sort]").click
+    find("[data-test=sort]").click_on sort
+  end
+
+  def filter_to(filter)
+    find("[data-test=filter]").click
+    find("[data-test=filter]").click_on filter
   end
 end

@@ -3,14 +3,14 @@ require "rails_helper"
 RSpec.describe Redirection do
   describe "associations" do
     it {
-      should belong_to(:next).
-               class_name("Redirection").
-               optional(true)
+      should belong_to(:next)
+        .class_name("Redirection")
+        .optional(true)
     }
     it {
-      should have_one(:previous).
-               class_name("Redirection").
-               with_foreign_key("next_id")
+      should have_one(:previous)
+        .class_name("Redirection")
+        .with_foreign_key("next_id")
     }
   end
 
@@ -123,6 +123,26 @@ RSpec.describe Redirection do
     end
   end
 
+  describe ".approved" do
+    it "returns only explicitly approved redirections" do
+      Redirection.destroy_all
+      approved = create(:redirection, approved_at: Time.current)
+      _unapproved = create(:redirection, approved_at: nil)
+      expect(Redirection.approved).to eq [approved]
+    end
+  end
+
+  describe ".not_yet_approved" do
+    it "returns only unapproved redirections" do
+      Redirection.destroy_all
+      _approved = create(:redirection, approved_at: Time.current)
+      unapproved = create(:redirection, approved_at: nil)
+      expect(Redirection.count).to eq 2
+      expect(Redirection.not_yet_approved.length).to eq 1
+      expect(Redirection.not_yet_approved).to eq [unapproved]
+    end
+  end
+
   describe "#next_url" do
     it "returns the url of the next referenced redirection" do
       first = create(:redirection)
@@ -178,6 +198,37 @@ RSpec.describe Redirection do
       gabe.reload
       expect(edward.next).to eq gabe
       expect(gabe.next).to eq edward
+    end
+  end
+
+  describe "#approve" do
+    it "changes an unapproved redirection to approved" do
+      redirection = create(:redirection, :unapproved)
+      redirection.approve
+
+      expect(redirection.reload).to be_approved
+    end
+
+    it "does nothing when the redirection is already approved" do
+      approved_at = 1.year.ago
+      redirection = create(:redirection, approved_at:)
+
+      redirection.approve
+
+      redirection.reload
+      expect(redirection).to be_approved
+      expect(redirection.approved_at).to eq approved_at
+    end
+  end
+
+  describe "#approved?" do
+    it "is true when the redirection has been explicitly approved" do
+      redirection = Redirection.new(approved_at: Time.current)
+      expect(redirection).to be_approved
+    end
+    it "is false when the redirection has not yet been approved" do
+      redirection = Redirection.new(approved_at: nil)
+      expect(redirection).not_to be_approved
     end
   end
 end

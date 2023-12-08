@@ -1,18 +1,31 @@
-<h2>Sort by</h2>
-<section class="sort">
-  <%= link_to(
-    "Ring order",
-    admin_redirections_path(sort_key: "next_id", sort_dir: "desc")
-  ) %>
-  <%= link_to(
-    "Most recently seen",
-    admin_redirections_path(sort_key: "last_seen_at", sort_dir: "desc")
-  ) %>
-  <%= link_to(
-    "Least recently seen",
-    admin_redirections_path(sort_key: "last_seen_at", sort_dir: "asc")
-  ) %>
-</section>
+<div class="toolbar">
+  <details class="dropdown" data-test="sort">
+    <summary>Sort by</summary>
+    <ul>
+      <li>
+        <%= link_to("Ring order", admin_redirections_path(sort_key: "next_id", sort_dir: "desc", approved: params[:approved])) %>
+      </li>
+      <li>
+        <%= link_to("Most recently seen", admin_redirections_path(sort_key: "last_seen_at", sort_dir: "desc", approved: params[:approved])) %>
+      </li>
+      <li>
+        <%= link_to("Least recently seen", admin_redirections_path(sort_key: "last_seen_at", sort_dir: "asc", approved: params[:approved])) %>
+      </li>
+    </ul>
+  </details>
+
+  <details class="dropdown" data-test="filter">
+    <summary>Filter</summary>
+    <ul>
+      <li>
+        <%= link_to("Unapproved", admin_redirections_path(approved: "no")) %>
+      </li>
+      <li>
+        <%= link_to("Approved", admin_redirections_path(approved: "yes")) %>
+      </li>
+    </ul>
+  </details>
+</div>
 
 <h2>Redirections</h2>
 <section class="redirections">
@@ -22,9 +35,10 @@
       <div>URL</div>
       <div>Original URL</div>
       <div>Last seen</div>
-      <div></div>
-      <div></div>
-      <div></div>
+      <div><%# edit %></div>
+      <div>Approval</div>
+      <div><%# block %></div>
+      <div><%# unlink %></div>
     </div>
   </div>
 
@@ -50,6 +64,13 @@
       </div>
       <div class="edit">
         <%= link_to "Edit", edit_admin_redirection_path(redirection) %>
+      </div>
+      <div>
+        <% if redirection.approved? %>
+          ✅ <%= l(redirection.approved_at, format: :approved_at) %>
+        <% else %>
+          <%= button_to "Approve", admin_redirection_approve_path(redirection) %>
+        <% end %>
       </div>
       <div class="block-button">
         <%= button_to "Block and unlink", admin_redirection_blocks_path(redirection) %>
