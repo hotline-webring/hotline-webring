@@ -77,7 +77,7 @@ RSpec.describe Redirection do
 
   describe ".in_ring_order" do
     it "returns redirections in the order they appear next in the ring" do
-      create(:redirection)
+      create_list(:redirection, 3)
       first = Redirection.order(id: :asc).first
       next_one = first.next
       final = next_one.next
@@ -89,10 +89,10 @@ RSpec.describe Redirection do
   describe ".latest_first" do
     it "returns the redirections with the most recently created first" do
       redirection = create(:redirection)
-      edward = Redirection.find_by(slug: "edward")
-      gabe = Redirection.find_by(slug: "gabe")
+      edward = create(:redirection, slug: "edward")
+      gabe = create(:redirection, slug: "gabe")
 
-      expect(Redirection.latest_first).to eq([redirection, edward, gabe])
+      expect(Redirection.latest_first).to eq([gabe, edward, redirection])
     end
   end
 
@@ -125,7 +125,7 @@ RSpec.describe Redirection do
 
   describe "#next_url" do
     it "returns the url of the next referenced redirection" do
-      first = Redirection.first
+      first = create(:redirection)
       redirection = build(:redirection)
       Ring.new(redirection).link
 
@@ -136,11 +136,12 @@ RSpec.describe Redirection do
 
   describe "#previous_url" do
     it "returns the url of the previous referenced redirection" do
-      first = Redirection.first
+      first = create(:redirection, url: "http://edwardloveall.com", slug: "edward")
       redirection = build(:redirection)
       Ring.new(redirection).link
 
-      expect(first.previous_url).to eq("http://edwardloveall.com")
+      expect(first.previous_url).to eq(redirection.url)
+      expect(redirection.previous_url).to eq(first.url)
     end
   end
 
@@ -149,7 +150,7 @@ RSpec.describe Redirection do
       redirection = create(
         :redirection,
         created_at: DateTime.new(1999, 2),
-        url: "http://example.com",
+        url: "http://example.com"
       )
       id = "tag:hotlinewebring.club,1999-02-01T00:00:00Z:http://example.com"
 
@@ -167,8 +168,8 @@ RSpec.describe Redirection do
     end
 
     it "links the redirection's previous to its next" do
-      gabe = Redirection.find_by!(slug: "gabe")
-      edward = Redirection.find_by!(slug: "edward")
+      gabe = create(:redirection, slug: "gabe")
+      edward = create(:redirection, slug: "edward")
       redirection = create(:redirection)
 
       redirection.unlink

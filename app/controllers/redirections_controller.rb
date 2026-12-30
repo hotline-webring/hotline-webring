@@ -60,7 +60,7 @@ class RedirectionsController < ApplicationController
     if request.env["HTTP_UPGRADE_INSECURE_REQUESTS"].present?
       tagged_log "It likely failed because the links use HTTP instead of HTTPS"
     end
-    Redirection.first
+    fallback_redirection
   end
 
   def referrer
@@ -88,7 +88,7 @@ class RedirectionsController < ApplicationController
   def ensure_referrer_is_not_blocked
     if creating_new_redirection?
       if Block.new(referrer).blocked?
-        redirect_to Redirection.first.url, allow_other_host: true
+        redirect_to fallback_redirection.url, allow_other_host: true
       end
     end
   end
@@ -98,7 +98,7 @@ class RedirectionsController < ApplicationController
       user_agent = request.env["HTTP_USER_AGENT"]
       if DeviceDetector.new(user_agent).bot?
         log_with_headers "Detected a bot with user agent: #{user_agent}"
-        redirect_to Redirection.first.url, allow_other_host: true
+        redirect_to fallback_redirection.url, allow_other_host: true
       end
     end
   end
@@ -110,7 +110,7 @@ class RedirectionsController < ApplicationController
       match = Redirection.all.find { |r| URI.parse(r.url).host == referrer_without_leading_subdomain }
       if match
         log_with_headers "Trying to add a redirection for #{referrer_without_leading_subdomain} which conflicts with existing #{match.url}"
-        redirect_to Redirection.first.url, allow_other_host: true
+        redirect_to fallback_redirection.url, allow_other_host: true
       end
     end
   end
@@ -141,5 +141,9 @@ class RedirectionsController < ApplicationController
   def existing_redirection
     @_existing_redirection = params[:slug] &&
       Redirection.find_by(slug: params[:slug])
+  end
+
+  def fallback_redirection
+    Redirection.first || FallbackRedirection.new
   end
 end

@@ -8,10 +8,10 @@ RSpec.describe RedirectionsController do
 
     describe "GET :next" do
       it "redirects to the next site" do
-        gabe = Redirection.find_by!(slug: "gabe")
+        gabe = create(:redirection, slug: "gabe")
         next_redirection = gabe.next
 
-        get :next, params: { slug: gabe.slug }
+        get :next, params: {slug: gabe.slug}
 
         expect(response).to redirect_to(next_redirection.url)
       end
@@ -22,11 +22,10 @@ RSpec.describe RedirectionsController do
         it "creates a Redirection if it doesn't exist" do
           new_slug = "new"
           url = "http://example.com"
-          first_redirection = Redirection.first
-          old_next = first_redirection.next
+          first_redirection = create(:redirection)
 
           request.env["HTTP_REFERER"] = url
-          get action, params: { slug: new_slug }
+          get action, params: {slug: new_slug}
 
           new_redirection = Redirection.last
           expect(new_redirection.slug).to eq new_slug
@@ -71,17 +70,19 @@ RSpec.describe RedirectionsController do
 
         context "when there is no referrer" do
           it "redirects to the first redirection's #{action} URL" do
+            first = create(:redirection)
             new_slug = "new"
 
             get action, params: { slug: new_slug }
 
-            url = next_or_previous(action, Redirection.first)
+            url = next_or_previous(action, first)
             expect(response).to redirect_to url
           end
         end
 
         context "when the URL is blocked" do
           it "does not create a redirection and redirects to the first redirection" do
+            redirection = create(:redirection)
             create(:blocked_referrer, uri_pattern: "evil.com/*")
             slug = "i-am-evil"
             url = "http://evil.com/something"
@@ -90,7 +91,21 @@ RSpec.describe RedirectionsController do
             get action, params: { slug: slug }
 
             expect(Redirection.where(slug: slug)).to be_empty
-            expect(response).to redirect_to Redirection.first.url
+            expect(response).to redirect_to redirection.url
+          end
+
+          context "when there are no redirections" do
+            it "falls back to APPLICATION_HOST" do
+              create(:blocked_referrer, uri_pattern: "evil.com/*")
+              slug = "i-am-evil"
+              url = "http://evil.com/something"
+              request.env["HTTP_REFERER"] = url
+
+              get action, params: {slug: slug}
+
+              expect(Redirection.where(slug: slug)).to be_empty
+              expect(response).to redirect_to ENV.fetch("APPLICATION_HOST")
+            end
           end
 
           # `hotlinewebring.club` itself is blocked (so you can't add it to the
@@ -98,13 +113,14 @@ RSpec.describe RedirectionsController do
           it "goes to the #{action} URL if it already exists" do
             redirection = create(:redirection)
 
-            # If these URLs match `Redirection.first.url`, then we can't test that
+            # If these URLs match `redirection.url`, then we can't test that
             # it's doing something other than going to `Redirection.first`, since
             # they're indistinguishable. So add another site to the 'ring and
             # assert on our precondition.
             create(:redirection)
-            expect(redirection.next_url).not_to eq Redirection.first.url
-            expect(redirection.previous_url).not_to eq Redirection.first.url
+            redirection.reload
+            expect(redirection.next_url).not_to eq redirection.url
+            expect(redirection.previous_url).not_to eq redirection.url
 
             pattern = "#{URI.parse(redirection.url).host}/*"
             create(:blocked_referrer, uri_pattern: pattern)
@@ -120,20 +136,21 @@ RSpec.describe RedirectionsController do
           bot_user_agent = "Mozilla/5.0 (compatible; DataForSeoBot/1.0; +https://dataforseo.com/dataforseo-bot)"
 
           it "redirects to the first redirection's #{action} URL" do
+            redirection = create(:redirection)
             new_slug = "new"
 
             request.env["HTTP_USER_AGENT"] = bot_user_agent
             request.env["HTTP_REFERER"] = "http://example.com"
             get action, params: { slug: new_slug }
 
-            expect(response).to redirect_to Redirection.first.url
+            expect(response).to redirect_to redirection.url
             expect(Redirection.where(slug: new_slug)).to be_empty
           end
         end
 
         context "when the redirection is for a subdomain of an existing site" do
           it "does not create a new redirection" do
-            expect(Redirection.find_by(url: "http://gabebw.com")).to be_present
+            create(:redirection, url: "http://gabebw.com")
             new_slug = "new"
 
             request.env["HTTP_REFERER"] = "https://www2.gabebw.com/bruh12"
@@ -190,7 +207,7 @@ RSpec.describe RedirectionsController do
           end
 
           it "allows existing sites to click #{action}" do
-            gabe = Redirection.find_by!(slug: "gabe")
+            gabe = create(:redirection, slug: "gabe")
             redirection = gabe.send(action)
 
             get action, params: { slug: gabe.slug }
@@ -203,8 +220,8 @@ RSpec.describe RedirectionsController do
 
     describe "GET :previous" do
       it "redirects to the previous site" do
-        gabe = Redirection.find_by!(slug: "gabe")
-        previous = Redirection.find_by!(next: gabe)
+        gabe = create(:redirection, slug: "gabe")
+        previous = create(:redirection)
 
         get :previous, params: { slug: gabe.slug }
 
