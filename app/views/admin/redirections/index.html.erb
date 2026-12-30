@@ -3,13 +3,13 @@
     <summary>Sort by</summary>
     <ul>
       <li>
-        <%= link_to("Ring order", admin_redirections_path(sort_key: "next_id", sort_dir: "desc", approved: params[:approved])) %>
+        <%= link_to("Ring order", merge_params(sort_key: "next_id", sort_dir: "desc", approved: params[:approved])) %>
       </li>
       <li>
-        <%= link_to("Most recently seen", admin_redirections_path(sort_key: "last_seen_at", sort_dir: "desc", approved: params[:approved])) %>
+        <%= link_to("Most recently seen", merge_params(sort_key: "last_seen_at", sort_dir: "desc", approved: params[:approved])) %>
       </li>
       <li>
-        <%= link_to("Least recently seen", admin_redirections_path(sort_key: "last_seen_at", sort_dir: "asc", approved: params[:approved])) %>
+        <%= link_to("Least recently seen", merge_params(sort_key: "last_seen_at", sort_dir: "asc", approved: params[:approved])) %>
       </li>
     </ul>
   </details>
@@ -18,10 +18,13 @@
     <summary>Filter</summary>
     <ul>
       <li>
-        <%= link_to("Unapproved", admin_redirections_path(approved: "no")) %>
+        <%= link_to("None", merge_params(approved: nil)) %>
       </li>
       <li>
-        <%= link_to("Approved", admin_redirections_path(approved: "yes")) %>
+        <%= link_to("Unapproved", merge_params(approved: "no")) %>
+      </li>
+      <li>
+        <%= link_to("Approved", merge_params(approved: "yes")) %>
       </li>
     </ul>
   </details>
