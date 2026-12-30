@@ -26,7 +26,7 @@ RSpec.describe RedirectionCreation do
       end
 
       it "links the new redirection into the ring" do
-        first_redirection = Redirection.first
+        first_redirection = create(:redirection)
         old_next = first_redirection.next
 
         redirection = RedirectionCreation.perform(

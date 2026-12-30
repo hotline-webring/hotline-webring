@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe MissingLinkFinder do
   describe "#run" do
-    let(:redirection) { Redirection.first! }
+    let(:redirection) { create(:redirection) }
     let(:next_link) { "https://hotlinewebring.club/#{redirection.slug}/next" }
     let(:prev_link) { "https://hotlinewebring.club/#{redirection.slug}/previous" }
 
