@@ -4,7 +4,7 @@ RSpec.describe "API block requests" do
   describe "Creating" do
     context "if API token is incorrect" do
       it "returns a 401 status code" do
-        redirection = Redirection.find_by!(slug: "gabe")
+        redirection = create(:redirection, slug: "gabe")
 
         post api_redirection_blocks_path(redirection.slug)
 
