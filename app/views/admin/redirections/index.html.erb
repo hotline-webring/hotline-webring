@@ -3,13 +3,13 @@
     <summary>Sort by</summary>
     <ul>
       <li>
-        <%= link_to("Ring order", merge_params(sort_key: "next_id", sort_dir: "desc", approved: params[:approved])) %>
+        <%= link_to("Ring order", merge_params(sort_key: "next_id", sort_dir: "desc")) %>
       </li>
       <li>
-        <%= link_to("Most recently seen", merge_params(sort_key: "last_seen_at", sort_dir: "desc", approved: params[:approved])) %>
+        <%= link_to("Most recently seen", merge_params(sort_key: "last_seen_at", sort_dir: "desc")) %>
       </li>
       <li>
-        <%= link_to("Least recently seen", merge_params(sort_key: "last_seen_at", sort_dir: "asc", approved: params[:approved])) %>
+        <%= link_to("Least recently seen", merge_params(sort_key: "last_seen_at", sort_dir: "asc")) %>
       </li>
     </ul>
   </details>
