@@ -2,8 +2,16 @@ class Admin::RedirectionsController < AdminController
   DEFAULT_SORT_PARAMS = {"sort_key" => "next_id", "sort_dir" => "desc"}
 
   def index
+    @redirections = if filter_params[:approved] == "yes"
+      Redirection.approved
+    elsif filter_params[:approved] == "no"
+      Redirection.not_yet_approved
+    else
+      Redirection.all
+    end
+
     sort_by = DEFAULT_SORT_PARAMS.merge(sort_params)
-    @redirections = Redirection.order_nulls_last(sort_by)
+    @redirections = @redirections.order_nulls_last(sort_by)
   end
 
   def edit
@@ -30,5 +38,9 @@ class Admin::RedirectionsController < AdminController
 
   def sort_params
     params.permit(:sort_key, :sort_dir)
+  end
+
+  def filter_params
+    params.permit(:approved)
   end
 end

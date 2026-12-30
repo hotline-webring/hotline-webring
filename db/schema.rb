@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_181539) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_174830) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,6 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_181539) do
     t.text "url", null: false
     t.text "original_url", null: false
     t.datetime "last_seen_at"
+    t.datetime "approved_at", precision: nil
     t.index ["next_id"], name: "index_redirections_on_next_id", unique: true
     t.index ["slug"], name: "index_redirections_on_slug", unique: true
     t.index ["url"], name: "index_redirections_on_url", unique: true
